@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="d-flex justify-content-between mb-3">
+    <h2 class="mb-0">To Do List</h2>
+    <a href="{% url 'to_do_list:task-create' %}" class="btn btn-primary">
+      Add task
+    </a>
+  </div>
+
+  <ul class="list-group">
+    {% for task in tasks %}
+      <li class="list-group-item">
+
+        <h6 class="fw-bolder mt-2">
+          {{ task.content }}
+          {% if task.is_completed %}
+            <span class="text-success">Done</span>
+          {% else %}
+            <span class="text-danger">Not done</span>
+          {% endif %}
+        </h6>
+
+        <p class="fw-medium mb-1">Tags:</p>
+        <div class="mb-2">
+          {% for tag in task.tags.all %}
+            <a
+                href="{{ tag.get_absolute_url }}"
+                class="badge text-bg-secondary text-decoration-none"
+            >
+              #{{ tag.name }}
+            </a>
+          {% empty %}
+            <span class="text-muted fst-italic">No tags</span>
+          {% endfor %}
+        </div>
+
+        <p class="fw-medium">
+          <span>Created: {{ task.created_at }}</span>
+          {% if task.deadline %}
+            <span class="text-danger">Deadline: {{ task.deadline }}</span>
+          {% endif %}
+        </p>
+
+        <div class="d-flex justify-content-between">
+          <div class="d-flex justify-content-start">
+            <a href="{% url "to_do_list:task-update" task.pk %}" class="btn btn-primary btn-sm me-2 mb-2">Update</a>
+            <a href="{% url "to_do_list:task-delete" task.pk %}" class="btn btn-danger btn-sm mb-2">Delete</a>
+          </div>
+          <form action="{% url "to_do_list:task-complete-undo" task.pk %}" method="post">
+            {% csrf_token %}
+            {% if task.is_completed %}
+              <button type="submit" class="btn btn-secondary btn-sm">Undo</button>
+            {% else %}
+              <button type="submit" class="btn btn-success btn-sm">Complete</button>
+            {% endif %}
+          </form>
+        </div>
+      </li>
+    {% empty %}
+      <p>No tasks</p>
+    {% endfor %}
+  </ul>
+
+
+{% endblock %}
