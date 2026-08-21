@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="border rounded p-3">
+    <h2>#{{ tag.name }}</h2>
+    <div class="d-flex flex-column align-items-start gap-1">
+      {% for task in tag.tasks.all %}
+        {% if task.is_completed %}
+          <span class="badge text-bg-success fs-6">{{ task.content }}</span>
+        	{% else %}
+          <span class="badge text-bg-secondary fs-6">{{ task.content }}</span>
+        {% endif %}
+      {% empty %}
+        <span class="text-muted fst-italic">No tasks for this tag</span>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

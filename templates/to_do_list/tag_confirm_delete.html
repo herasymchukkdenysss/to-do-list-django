@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+  <h4>Are you sure you want to delete <span class="fw-bold fst-italic">{{ tag.name }}</span> tag?</h4>
+
+  <div class="d-flex justify-content-start gap-2">
+    <a href="{{ request.META.HTTP_REFERER }}" class="btn btn-secondary">No, go back</a>
+    <form method="post">
+      {% csrf_token %}
+
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+    </form>
+  </div>
+
+{% endblock %}
