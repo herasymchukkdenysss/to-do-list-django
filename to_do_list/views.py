@@ -1,9 +1,7 @@
-from django.http.request import HttpRequest
-from django.http.response import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import generic
-from django.views.decorators.http import require_POST
+from django.views import View
 
 from to_do_list.forms import TaskForm
 from to_do_list.models import Task, Tag
@@ -35,17 +33,13 @@ class TaskDeleteView(generic.DeleteView):
     success_url = reverse_lazy("to_do_list:task-list")
 
 
-@require_POST
-def task_complete_undo_view(request: HttpRequest, pk: int) -> HttpResponse:
-    task = get_object_or_404(Task, pk=pk)
+class TaskCompleteUndoView(View):
+    def post(self, request, pk):
+        task = get_object_or_404(Task, pk=pk)
+        task.is_completed = not task.is_completed
+        task.save(update_fields=["is_completed"])
 
-    if task.is_completed:
-        task.is_completed = False
-    else:
-        task.is_completed = True
-    task.save()
-
-    return redirect("to_do_list:task-list")
+        return redirect("to_do_list:task-list")
 
 
 class TagListView(generic.ListView):
